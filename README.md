@@ -242,6 +242,17 @@ The CNN model is used for eye-state analysis, while YOLOv8 is used for road obje
 - Explore deployment on embedded and edge devices.
 
 
+## 🏗️ System Architecture
+
+The following diagram illustrates the logical workflow of SmartDrive Sentinel.
+
+For the complete interactive architecture diagram and component descriptions, see:
+
+[View System Architecture](architecture/system-architecture.md)
+
+
+
+
 ## 📸 Project Screenshots
 
 ### Driver Safety Monitoring Dashboard

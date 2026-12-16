@@ -241,6 +241,17 @@ The CNN model is used for eye-state analysis, while YOLOv8 is used for road obje
 - Introduce additional testing and performance evaluation.
 - Explore deployment on embedded and edge devices.
 
+
+## 📸 Project Screenshots
+
+### Driver Safety Monitoring Dashboard
+
+![SmartDrive Sentinel Dashboard](screenshots/dashboard.png)
+
+### Real-Time Driver Drowsiness Detection
+
+![Drowsiness Detection](screenshots/drowsiness-detection.png)
+
 ---
 
 ## ⚠️ Disclaimer

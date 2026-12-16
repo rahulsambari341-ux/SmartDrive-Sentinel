@@ -1,0 +1,270 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #0b1220;
+
+    color: white;
+}
+
+
+.container {
+
+    width: 92%;
+
+    max-width: 1400px;
+
+    margin: auto;
+
+    padding: 30px 0;
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 30px;
+}
+
+
+.header h1 {
+
+    font-size: 32px;
+
+    margin-bottom: 6px;
+}
+
+
+.header p {
+
+    color: #94a3b8;
+}
+
+
+.system-status {
+
+    background: #172033;
+
+    padding: 12px 18px;
+
+    border-radius: 10px;
+
+    color: #cbd5e1;
+}
+
+
+.status-dot {
+
+    display: inline-block;
+
+    width: 10px;
+
+    height: 10px;
+
+    background: #22c55e;
+
+    border-radius: 50%;
+
+    margin-right: 8px;
+}
+
+
+/* ==========================================
+   CARDS
+========================================== */
+
+.cards {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(180px, 1fr)
+        );
+
+    gap: 18px;
+
+    margin-bottom: 30px;
+}
+
+
+.card {
+
+    background: #172033;
+
+    padding: 22px;
+
+    border-radius: 12px;
+
+    border: 1px solid #263348;
+}
+
+
+.card h3 {
+
+    font-size: 14px;
+
+    color: #94a3b8;
+
+    margin-bottom: 15px;
+}
+
+
+.card h2 {
+
+    font-size: 30px;
+}
+
+
+
+
+
+/* ==========================================
+   EVENT SECTION
+========================================== */
+
+.event-section {
+
+    background: #172033;
+
+    border-radius: 12px;
+
+    padding: 25px;
+
+    border: 1px solid #263348;
+}
+
+
+.event-section h2 {
+
+    margin-bottom: 20px;
+}
+
+
+/* ==========================================
+   TABLE
+========================================== */
+
+.table-wrapper {
+
+    overflow-x: auto;
+}
+
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+}
+
+
+th {
+
+    text-align: left;
+
+    color: #94a3b8;
+
+    padding: 14px;
+
+    border-bottom: 1px solid #334155;
+}
+
+
+td {
+
+    padding: 14px;
+
+    border-bottom: 1px solid #263348;
+
+    font-size: 14px;
+}
+
+
+tr:hover {
+
+    background: #1e293b;
+}
+
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+.status-badge {
+
+    padding: 6px 10px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+
+    font-weight: bold;
+}
+
+
+.status-normal {
+
+    background: #14532d;
+
+    color: #86efac;
+}
+
+
+.status-warning {
+
+    background: #713f12;
+
+    color: #fde047;
+}
+
+
+.status-critical,
+.status-danger {
+
+    background: #7f1d1d;
+
+    color: #fca5a5;
+}
+
+
+/* ==========================================
+   EMPTY EVENTS
+========================================== */
+
+.no-events {
+
+    text-align: center;
+
+    padding: 50px;
+
+    color: #94a3b8;
+}
+
+
+.no-events h3 {
+
+    color: white;
+
+    margin-bottom: 10px;
+}

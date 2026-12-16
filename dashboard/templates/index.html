@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        SmartDrive Sentinel
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- ================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================== -->
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                SmartDrive Sentinel
+            </h1>
+
+            <p>
+                Driver Safety Monitoring Dashboard
+            </p>
+
+        </div>
+
+        <div class="system-status">
+
+            <span class="status-dot"></span>
+
+            Monitoring System
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- DASHBOARD CARDS -->
+    <!-- ================================================== -->
+
+    <div class="cards">
+
+
+        <!-- TOTAL EVENTS -->
+
+        <div
+            class="card"
+            onclick="showEventHistory('TOTAL')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Total Events
+            </h3>
+
+            <h2>
+                {{ stats.total }}
+            </h2>
+
+        </div>
+
+
+        <!-- DROWSINESS -->
+
+        <div
+            class="card"
+            onclick="showEventHistory('DROWSINESS')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Drowsiness
+            </h3>
+
+            <h2>
+                {{ stats.drowsiness }}
+            </h2>
+
+        </div>
+
+
+        <!-- YAWNING -->
+
+        <div
+            class="card"
+            onclick="showEventHistory('YAWNING')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Yawning
+            </h3>
+
+            <h2>
+                {{ stats.yawning }}
+            </h2>
+
+        </div>
+
+
+        <!-- DISTRACTION -->
+
+        <div
+            class="card"
+            onclick="showEventHistory('DISTRACTION')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Distraction
+            </h3>
+
+            <h2>
+                {{ stats.distraction }}
+            </h2>
+
+        </div>
+
+
+        <!-- CRITICAL ALERTS -->
+
+        <div
+            class="card danger-card"
+            onclick="showEventHistory('CRITICAL')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Critical Alerts
+            </h3>
+
+            <h2>
+                {{ stats.critical }}
+            </h2>
+
+        </div>
+
+
+        <!-- COLLISION ALERTS -->
+
+        <div
+            class="card"
+            onclick="showEventHistory('COLLISION')"
+            style="cursor: pointer;"
+        >
+
+            <h3>
+                Collision Alerts
+            </h3>
+
+            <h2>
+                {{ stats.collision }}
+            </h2>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- FILTERED EVENT HISTORY -->
+    <!-- ================================================== -->
+
+    <div
+        id="eventHistory"
+        class="event-section"
+        style="display: none;"
+    >
+
+        <h2 id="eventHistoryTitle">
+            Event History
+        </h2>
+
+
+        <div id="eventHistoryContent"></div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- RECENT SAFETY EVENTS -->
+    <!-- ================================================== -->
+
+    <div class="event-section">
+
+        <h2>
+            Recent Safety Events
+        </h2>
+
+
+        {% if events %}
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        Timestamp
+                    </th>
+
+                    <th>
+                        Event
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Score
+                    </th>
+
+                    <th>
+                        Details
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for event in events %}
+
+
+                <tr>
+
+                    <td>
+                        {{ event.timestamp }}
+                    </td>
+
+
+                    <td>
+                        {{ event.event }}
+                    </td>
+
+
+                    <td>
+
+                        <span class="
+                            status-badge
+                            status-{{ event.status|lower }}
+                        ">
+
+                            {{ event.status }}
+
+                        </span>
+
+                    </td>
+
+
+                    <td>
+                        {{ event.score }}
+                    </td>
+
+
+                    <td>
+                        {{ event.details }}
+                    </td>
+
+                </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+
+        <div class="no-events">
+
+            <h3>
+                No safety events recorded yet.
+            </h3>
+
+            <p>
+                Run SmartDrive Sentinel to start
+                collecting driver monitoring events.
+            </p>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- EVENT DATA -->
+<!-- ================================================== -->
+
+<script
+    id="event-data"
+    type="application/json"
+>
+{{ events | tojson }}
+</script>
+
+
+<!-- ================================================== -->
+<!-- EVENT HISTORY JAVASCRIPT -->
+<!-- ================================================== -->
+
+<script>
+
+const eventDataElement =
+    document.getElementById("event-data");
+
+
+const allEvents =
+    JSON.parse(
+        eventDataElement.textContent
+    );
+
+
+const eventHistory =
+    document.getElementById("eventHistory");
+
+
+const eventHistoryTitle =
+    document.getElementById("eventHistoryTitle");
+
+
+const eventHistoryContent =
+    document.getElementById("eventHistoryContent");
+
+
+/* =====================================================
+   ESCAPE HTML
+   ===================================================== */
+
+function escapeHTML(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+
+        return "";
+
+    }
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* =====================================================
+   MATCH FILTER
+   ===================================================== */
+
+function matchesFilter(event, filter) {
+
+    const eventType =
+        (event.event || "").toUpperCase();
+
+
+    const status =
+        (event.status || "").toUpperCase();
+
+
+    if (filter === "TOTAL") {
+
+        return true;
+
+    }
+
+
+    if (filter === "DROWSINESS") {
+
+        return eventType === "DROWSINESS";
+
+    }
+
+
+    if (filter === "YAWNING") {
+
+        return eventType === "YAWNING";
+
+    }
+
+
+    if (filter === "DISTRACTION") {
+
+        return eventType === "DISTRACTION";
+
+    }
+
+
+    if (filter === "CRITICAL") {
+
+        return (
+            status === "CRITICAL" ||
+            status === "DANGER"
+        );
+
+    }
+
+
+    if (filter === "COLLISION") {
+
+        return (
+            eventType === "COLLISION_WARNING" ||
+            eventType === "COLLISION_DANGER"
+        );
+
+    }
+
+
+    return false;
+
+}
+
+
+/* =====================================================
+   FILTER TITLE
+   ===================================================== */
+
+function getFilterTitle(filter) {
+
+    if (filter === "TOTAL") {
+
+        return "Event History";
+
+    }
+
+
+    if (filter === "DROWSINESS") {
+
+        return "Drowsiness Events";
+
+    }
+
+
+    if (filter === "YAWNING") {
+
+        return "Yawning Events";
+
+    }
+
+
+    if (filter === "DISTRACTION") {
+
+        return "Distraction Events";
+
+    }
+
+
+    if (filter === "CRITICAL") {
+
+        return "Critical Alerts";
+
+    }
+
+
+    if (filter === "COLLISION") {
+
+        return "Collision Alerts";
+
+    }
+
+
+    return "Event History";
+
+}
+
+
+/* =====================================================
+   SHOW EVENT HISTORY
+   ===================================================== */
+
+function showEventHistory(filter) {
+
+    const filteredEvents =
+        allEvents.filter(
+            function(event) {
+
+                return matchesFilter(
+                    event,
+                    filter
+                );
+
+            }
+        );
+
+
+    eventHistoryTitle.textContent =
+        getFilterTitle(filter);
+
+
+    /* =================================================
+       NO EVENTS
+       ================================================= */
+
+    if (filteredEvents.length === 0) {
+
+        eventHistoryContent.innerHTML = `
+
+            <div class="no-events">
+
+                <h3>
+                    No events found.
+                </h3>
+
+                <p>
+                    No events have been recorded yet.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =================================================
+       EVENTS EXIST
+       ================================================= */
+
+    else {
+
+        const grouped = {};
+
+
+        filteredEvents.forEach(
+            function(event) {
+
+                const timestamp =
+                    event.timestamp || "";
+
+
+                let dateKey =
+                    "unknown";
+
+
+                let displayDate =
+                    "Unknown Date";
+
+
+                let displayTime =
+                    timestamp;
+
+
+                const parsedDate =
+                    new Date(
+                        timestamp.replace(
+                            " ",
+                            "T"
+                        )
+                    );
+
+
+                if (
+                    !isNaN(
+                        parsedDate.getTime()
+                    )
+                ) {
+
+                    const year =
+                        parsedDate.getFullYear();
+
+
+                    const month =
+                        String(
+                            parsedDate.getMonth() + 1
+                        ).padStart(
+                            2,
+                            "0"
+                        );
+
+
+                    const day =
+                        String(
+                            parsedDate.getDate()
+                        ).padStart(
+                            2,
+                            "0"
+                        );
+
+
+                    dateKey =
+                        `${year}-${month}-${day}`;
+
+
+                    displayDate =
+                        parsedDate.toLocaleDateString(
+                            "en-GB",
+                            {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric"
+                            }
+                        );
+
+
+                    displayTime =
+                        parsedDate.toLocaleTimeString(
+                            "en-GB"
+                        );
+
+                }
+
+
+                if (!grouped[dateKey]) {
+
+                    grouped[dateKey] = {
+
+                        displayDate:
+                            displayDate,
+
+                        events: []
+
+                    };
+
+                }
+
+
+                grouped[dateKey].events.push({
+
+                    ...event,
+
+                    displayTime:
+                        displayTime
+
+                });
+
+            }
+        );
+
+
+        let html = "";
+
+
+        Object.keys(grouped).forEach(
+            function(dateKey) {
+
+                const group =
+                    grouped[dateKey];
+
+
+                html += `
+
+                    <div
+                        style="
+                            margin-bottom: 30px;
+                        "
+                    >
+
+                        <h3
+                            style="
+                                margin-bottom: 12px;
+                            "
+                        >
+
+                            ${escapeHTML(
+                                group.displayDate
+                            )}
+
+                        </h3>
+
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>
+                                            Time
+                                        </th>
+
+                                        <th>
+                                            Event
+                                        </th>
+
+                                        <th>
+                                            Status
+                                        </th>
+
+                                        <th>
+                                            Score
+                                        </th>
+
+                                        <th>
+                                            Details
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                `;
+
+
+                group.events.forEach(
+                    function(event) {
+
+                        const status =
+                            event.status || "";
+
+
+                        const statusClass =
+                            status
+                                .toLowerCase()
+                                .replace(
+                                    /\s+/g,
+                                    "-"
+                                );
+
+
+                        html += `
+
+                            <tr>
+
+                                <td>
+                                    ${escapeHTML(
+                                        event.displayTime
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHTML(
+                                        event.event
+                                    )}
+                                </td>
+
+
+                                <td>
+
+                                    <span class="
+                                        status-badge
+                                        status-${escapeHTML(
+                                            statusClass
+                                        )}
+                                    ">
+
+                                        ${escapeHTML(
+                                            status
+                                        )}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    ${escapeHTML(
+                                        event.score
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHTML(
+                                        event.details
+                                    )}
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }
+                );
+
+
+                html += `
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+        eventHistoryContent.innerHTML =
+            html;
+
+    }
+
+
+    /* =================================================
+       DISPLAY EVENT HISTORY
+       ================================================= */
+
+    eventHistory.style.display =
+        "block";
+
+
+    eventHistory.scrollIntoView({
+
+        behavior: "smooth"
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Logs
+logs/
+data/logs/
+*.log
+
+# Training dataset
+training/dataset/
+
+# Environment variables
+.env
+
+# IDE files
+.vscode/
+.idea/
